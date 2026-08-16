@@ -2,7 +2,7 @@
   "use strict";
 
   global.ComponentSimulatorData = {
-    version: "P1-20260816.4",
+    version: "P1-20260816.5",
     updatedAt: "2026-08-16",
     categories: [
       { id: "passive", name: "基础无源", icon: "RC", description: "用电压、电流、储能和频率关系建立基础直觉。" },

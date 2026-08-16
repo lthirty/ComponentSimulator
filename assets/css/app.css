@@ -279,6 +279,10 @@ svg {
   letter-spacing: 0.08em;
 }
 
+.version-short {
+  display: none;
+}
+
 .icon-button,
 .mode-button {
   height: 38px;
@@ -1915,10 +1919,12 @@ body.force-reduced-motion *::after {
     gap: 16px;
   }
 
-  .brand-copy small,
-  .phase-pill {
+  .brand-copy small {
     display: none;
   }
+
+  .version-full { display: none; }
+  .version-short { display: inline; }
 
   .hero-panel {
     grid-template-columns: 1fr 390px;

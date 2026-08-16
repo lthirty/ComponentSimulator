@@ -19,6 +19,9 @@
     componentGrid: document.getElementById("componentGrid"),
     catalogSummary: document.getElementById("catalogSummary"),
     catalogVersion: document.getElementById("catalogVersion"),
+    headerVersion: document.getElementById("headerVersion"),
+    headerVersionFull: document.getElementById("headerVersionFull"),
+    headerVersionShort: document.getElementById("headerVersionShort"),
     componentCount: document.getElementById("componentCount"),
     emptyState: document.getElementById("emptyState"),
     clearFilters: document.getElementById("clearFilters"),
@@ -290,7 +293,13 @@
   }
 
   function initialize() {
-    elements.catalogVersion.textContent = engine.catalog.version;
+    const fullVersion = engine.catalog.version;
+    const compactMatch = fullVersion.match(/^P(\d+)-\d{8}\.(\d+)$/);
+    const compactVersion = compactMatch ? `P${compactMatch[1]}.${compactMatch[2]}` : fullVersion;
+    elements.catalogVersion.textContent = fullVersion;
+    elements.headerVersionFull.textContent = fullVersion;
+    elements.headerVersionShort.textContent = compactVersion;
+    elements.headerVersion.title = `当前页面版本：${fullVersion}`;
     elements.componentCount.textContent = String(engine.validation.components);
     applySidebarState(safeStorageGet("component-simulator-sidebar") === "1", false);
     applyPerformanceMode(safeStorageGet("component-simulator-performance") || "standard", false);
