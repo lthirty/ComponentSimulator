@@ -60,7 +60,7 @@
         component.purpose,
         ...component.aliases,
         ...component.keySpecs.flatMap((spec) => [spec.name, spec.symbol, spec.meaning]),
-        ...component.evidence.flatMap((evidence) => [evidence.title, evidence.note])
+        ...component.evidence.flatMap((evidence) => [evidence.title, evidence.note, evidence.sourceLabel || ""])
       ].join(" "));
     });
 
@@ -145,7 +145,7 @@
         return `<button class="${buttonClass}${active}" type="button" data-category="${escapeHtml(item.id)}" aria-pressed="${pressed}">${escapeHtml(item.name)} · ${item.count}</button>`;
       }
       return `
-        <button class="${buttonClass}${active}" type="button" data-category="${escapeHtml(item.id)}" aria-pressed="${pressed}">
+        <button class="${buttonClass}${active}" type="button" data-category="${escapeHtml(item.id)}" aria-pressed="${pressed}" title="${escapeHtml(item.name)}">
           <span class="category-icon" aria-hidden="true">${escapeHtml(item.icon)}</span>
           <span>${escapeHtml(item.name)}</span>
           <span class="category-count">${item.count}</span>
@@ -194,6 +194,7 @@
       <path class="heat-wave" d="M265 95 C252 82 274 70 262 56 M310 95 C297 82 319 70 307 56 M355 95 C342 82 364 70 352 56" fill="none" stroke="#d76a35" stroke-width="3" stroke-linecap="round"/>
       <text x="310" y="42" fill="#9a5737" text-anchor="middle" font-size="11" font-weight="700">热耗散 P = <tspan data-diagram-power>250 mW</tspan></text>
       <text x="310" y="176" fill="#4f2f24" text-anchor="middle" font-size="12" font-weight="800">电阻材料</text>
+      <text x="310" y="298" fill="#53637b" text-anchor="middle" font-size="10" font-weight="700" data-diagram-profile>Vishay MCT 0603 · Standard P70 0.1 W · Umax 100 V</text>
       ${diagramNumber(310, 205, 1, accent)}${diagramNumber(176, 122, 2, accent)}${diagramNumber(404, 132, 3, accent)}
     `);
   }
@@ -386,7 +387,7 @@
   function renderEvidenceRows(component) {
     return component.evidence.map((evidence) => `
       <div class="evidence-row">
-        <div><strong>${escapeHtml(evidence.title)}</strong><p>${escapeHtml(evidence.note)}</p></div>
+        <div><strong>${escapeHtml(evidence.title)}</strong><p>${escapeHtml(evidence.note)}</p>${evidence.sourceUrl ? `<a class="evidence-source" href="${escapeHtml(evidence.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(evidence.sourceLabel || "查看来源")} ↗</a>` : ""}</div>
         ${evidenceBadge(evidence.level)}
       </div>`).join("");
   }

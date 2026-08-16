@@ -33,7 +33,7 @@
     </div>
 
     <div class="header-actions">
-      <span class="phase-pill" title="当前实现阶段">Phase 1</span>
+      <span class="phase-pill" title="当前实现阶段">R 专项</span>
       <button id="motionToggle" class="icon-button" type="button" aria-pressed="false" title="减少动画">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Zm-4 1v12"></path></svg>
         <span class="sr-only">减少动画</span>
@@ -48,8 +48,10 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="器件分类导航">
       <div class="sidebar-heading">
-        <span>知识导航</span>
-        <small id="catalogVersion">P1</small>
+        <span class="sidebar-heading-copy"><span>知识导航</span><small id="catalogVersion">P1</small></span>
+        <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-expanded="true" aria-label="收起器件导航" title="收起器件导航">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"></path></svg>
+        </button>
       </div>
       <nav id="categoryNav" class="category-nav"></nav>
       <div class="sidebar-note">
@@ -66,17 +68,19 @@
         <div class="hero-panel">
           <div class="hero-copy">
             <p class="eyebrow"><span></span> STRUCTURE · PRINCIPLE · PARAMETERS</p>
-            <h1 id="homeTitle">把器件从“参数表”<br>变成<span>看得见的工作过程</span></h1>
+            <h1 id="homeTitle">把器件从“参数表”变成<span>看得见的工作过程</span></h1>
             <p class="hero-description">从电阻、电容到 ADC、DAC 和微波器件，通过结构拆解、信号流和参数实验，快速建立可用于工程沟通的直观认识。</p>
-            <div class="hero-actions">
-              <a class="primary-button" href="#catalogSection">浏览首版器件</a>
-              <a class="secondary-button" href="README.md">查看项目边界</a>
+            <div class="hero-controls">
+              <div class="hero-actions">
+                <a class="primary-button" href="#catalogSection">浏览首版器件</a>
+                <a class="secondary-button" href="README.md">查看项目边界</a>
+              </div>
+              <dl class="hero-metrics">
+                <div><dt id="componentCount">8</dt><dd>首版器件</dd></div>
+                <div><dt>2.5D</dt><dd>轻量拆解</dd></div>
+                <div><dt>0</dt><dd>在线依赖</dd></div>
+              </dl>
             </div>
-            <dl class="hero-metrics">
-              <div><dt id="componentCount">8</dt><dd>首版器件</dd></div>
-              <div><dt>2.5D</dt><dd>轻量拆解</dd></div>
-              <div><dt>0</dt><dd>在线依赖</dd></div>
-            </dl>
           </div>
 
           <div class="hero-visual" aria-label="器件到系统的可视化关系示意">
@@ -142,7 +146,7 @@
           <ol class="roadmap-list">
             <li class="done"><span>0</span><div><strong>项目初始化</strong><small>已完成</small></div></li>
             <li class="done"><span>1</span><div><strong>页面与接口</strong><small>已完成</small></div></li>
-            <li class="current"><span>2</span><div><strong>R / C 原型</strong><small>下一步</small></div></li>
+            <li class="current"><span>2</span><div><strong>电阻专项</strong><small>研究中</small></div></li>
             <li><span>3–4</span><div><strong>复杂器件</strong><small>待开始</small></div></li>
             <li><span>5</span><div><strong>回归与发布</strong><small>待开始</small></div></li>
           </ol>

@@ -25,6 +25,7 @@
     globalSearch: document.getElementById("globalSearch"),
     performanceToggle: document.getElementById("performanceToggle"),
     motionToggle: document.getElementById("motionToggle"),
+    sidebarToggle: document.getElementById("sidebarToggle"),
     toast: document.getElementById("toast")
   };
 
@@ -33,7 +34,8 @@
     query: "",
     route: "home",
     performance: "standard",
-    reduceMotion: false
+    reduceMotion: false,
+    sidebarCollapsed: false
   };
 
   let toastTimer = 0;
@@ -61,6 +63,16 @@
     toastTimer = global.setTimeout(() => {
       elements.toast.hidden = true;
     }, 2600);
+  }
+
+  function applySidebarState(collapsed, persist) {
+    state.sidebarCollapsed = Boolean(collapsed);
+    elements.body.dataset.sidebar = state.sidebarCollapsed ? "collapsed" : "expanded";
+    elements.sidebarToggle.setAttribute("aria-expanded", String(!state.sidebarCollapsed));
+    const label = state.sidebarCollapsed ? "展开器件导航" : "收起器件导航";
+    elements.sidebarToggle.setAttribute("aria-label", label);
+    elements.sidebarToggle.title = label;
+    if (persist) safeStorageSet("component-simulator-sidebar", state.sidebarCollapsed ? "1" : "0");
   }
 
   function updateCategoryControls() {
@@ -242,6 +254,10 @@
       applyMotionPreference(!state.reduceMotion, true);
     });
 
+    elements.sidebarToggle.addEventListener("click", () => {
+      applySidebarState(!state.sidebarCollapsed, true);
+    });
+
     elements.detailRoot.addEventListener("click", (event) => {
       const backButton = event.target.closest("#backToLibrary");
       if (backButton) {
@@ -276,6 +292,7 @@
   function initialize() {
     elements.catalogVersion.textContent = engine.catalog.version;
     elements.componentCount.textContent = String(engine.validation.components);
+    applySidebarState(safeStorageGet("component-simulator-sidebar") === "1", false);
     applyPerformanceMode(safeStorageGet("component-simulator-performance") || "standard", false);
     const storedMotion = safeStorageGet("component-simulator-reduce-motion");
     const systemReducedMotion = global.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;

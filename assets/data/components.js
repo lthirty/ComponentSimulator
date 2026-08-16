@@ -2,7 +2,7 @@
   "use strict";
 
   global.ComponentSimulatorData = {
-    version: "P1-20260816.2",
+    version: "P1-20260816.3",
     updatedAt: "2026-08-16",
     categories: [
       { id: "passive", name: "基础无源", icon: "RC", description: "用电压、电流、储能和频率关系建立基础直觉。" },
@@ -30,12 +30,16 @@
         accent: "#d56535",
         summary: "限制电流、分配电压并把电能转换为热，是理解电路能量关系的起点。",
         purpose: "控制电流、电压和偏置，并在终端、衰减、采样与保护网络中建立可预测的电气关系。",
-        stage: "Phase 2",
+        stage: "电阻研究中",
         keySpecs: [
           { name: "阻值", symbol: "R / Ω", meaning: "电压与电流之比；决定相同电压下流过的电流。" },
-          { name: "额定功率", symbol: "P / W", meaning: "允许持续耗散的功率；实际设计还要考虑温升和降额。" },
           { name: "容差", symbol: "± %", meaning: "实际阻值相对标称值允许的偏差范围。" },
-          { name: "温度系数", symbol: "TCR / ppm·°C⁻¹", meaning: "温度变化引起阻值漂移的程度。" }
+          { name: "额定耗散", symbol: "P₇₀ / W", meaning: "当前档案取数据手册 Standard operation 的 70 °C 额定耗散；Precision operation 为换取更低长期漂移会采用更低功率。" },
+          { name: "最大工作电压", symbol: "Umax / V", meaning: "允许连续施加的最高直流或交流有效值电压；高阻值器件可能先受电压而不是功率限制。" },
+          { name: "温度系数", symbol: "TCR / ppm·K⁻¹", meaning: "温度变化引起阻值变化的斜率范围；符号和线性程度需以具体型号为准。" },
+          { name: "工作温度范围", symbol: "Tamb / °C", meaning: "环境温度允许范围；高于额定温度后通常必须按数据手册曲线降额。" },
+          { name: "脉冲负载", symbol: "Ppeak(t) / J", meaning: "短脉冲能力必须同时核对峰值功率、脉宽、重复率、平均功率和脉冲峰值电压。" },
+          { name: "稳定度与热路径", symbol: "ΔR/R · Rth", meaning: "长期漂移和温升受膜层温度、焊接、焊盘、铜皮、PCB 与环境散热共同影响。" }
         ],
         structure: {
           layers: ["保护涂层", "电阻材料", "端电极 / 引脚"],
@@ -48,16 +52,18 @@
         experiment: {
           title: "欧姆定律与功耗实验",
           glyph: "Ω",
-          status: "Phase 2 计划",
-          description: "调整电压、阻值和连接方式，观察电流、功耗、等效阻值与额定功率提醒。",
-          inputs: ["电压 V", "阻值 R", "串联 / 并联"],
-          outputs: ["电流 I", "功耗 P", "等效阻值"]
+          status: "首个专项研究原型",
+          description: "选择 Vishay 精密薄膜贴片电阻 Standard operation 档案，调整电压、阻值和环境温度，同时检查电流、实际功耗、温度降额、工作电压和 TCR 漂移上界。",
+          inputs: ["厂商档案", "电压 V", "阻值 R", "环境温度"],
+          outputs: ["电流 I", "功耗 P", "功率/电压利用率", "温漂估算"]
         },
         evidence: [
-          { level: "general", title: "欧姆定律与功率关系", note: "首版将明确直流、线性和稳态假设。" },
-          { level: "pending", title: "型号示例", note: "待选择可公开核验的数据手册并记录封装、功率和温度条件。" }
+          { level: "general", title: "固定线性电阻基础与温度降额", note: "Vishay 应用笔记说明额定耗散、工作电压、热阻、膜层温度和典型降额关系。", sourceLabel: "Vishay · Basics of Linear Fixed Resistors", sourceUrl: "https://www.vishay.com/docs/28771/basics.pdf" },
+          { level: "vendor", title: "MCS 0402 / MCT 0603 / MCU 0805 / MCA 1206 精密薄膜系列", note: "实验档案采用该正式数据手册 Standard operation 的阻值范围、P70、最大工作电压、温度范围和内部热阻；TCR 漂移上界以手册测试参考温度 20 °C 计算。页面版本核对日期为 2026-08-16。", sourceLabel: "Vishay datasheet · Document 28700", sourceUrl: "https://www.vishay.com/doc/?28700=" },
+          { level: "vendor", title: "贴片电阻热管理", note: "总体热阻通常受 PCB、焊盘、铜皮、装配和环境影响，内部热阻不能直接替代器件到环境的热阻。", sourceLabel: "Vishay · Thermal Management in Surface-Mounted Resistor Applications", sourceUrl: "https://www.vishay.com/doc?28844=" },
+          { level: "pending", title: "脉冲与浪涌模型", note: "当前只提示必须核对，尚未录入具体型号的单脉冲/重复脉冲曲线，不能用于判定脉冲安全。", sourceLabel: "Vishay · Pulse Load Handling", sourceUrl: "https://www.vishay.com/docs/28810/pulseloadhandling.pdf" }
         ],
-        modelBoundary: "首版行为模型不包含高频寄生、脉冲耐量、长期漂移、热耦合和 PCB 散热条件。"
+        modelBoundary: "当前只计算线性、稳态、连续直流条件，并用 Vishay 28700 Standard operation 档案和 70 °C 至 125 °C 的线性降额关系做筛查。它不计算 PCB 到环境热阻、实际膜层温度、焊接缺陷、脉冲耐量、寄生参数、噪声和长期漂移，也不能把 Standard operation 的 P70 当作 Precision operation 功率，不能替代具体料号数据手册与实物温升验证。"
       },
       {
         id: "capacitor",
@@ -69,7 +75,7 @@
         accent: "#2d8f8a",
         summary: "以电场形式储存能量，并随频率改变阻抗，常用于滤波、耦合、去耦和定时。",
         purpose: "在电源和信号路径中提供储能、隔直、旁路、滤波与时间常数。",
-        stage: "Phase 2",
+        stage: "概览原型",
         keySpecs: [
           { name: "电容量", symbol: "C / F", meaning: "单位电压下可储存的电荷量，也是时间常数和容抗的核心参数。" },
           { name: "额定电压", symbol: "Vᵣ / V", meaning: "规定条件下允许施加的最高持续电压。" },
@@ -108,7 +114,7 @@
         accent: "#2168ed",
         summary: "在离散时刻测量模拟输入并映射为数字码，是模拟世界进入数字处理链路的入口。",
         purpose: "把电压、电流或射频/中频信号转换为可存储、传输和计算的离散样本。",
-        stage: "Phase 3",
+        stage: "概览原型",
         keySpecs: [
           { name: "采样率", symbol: "Fs / Sa·s⁻¹", meaning: "每秒采集的样本数量；不能单独证明可用模拟输入带宽。" },
           { name: "标称位数", symbol: "N / bit", meaning: "理想量化码的数量为 2ᴺ，不等同于动态有效位数。" },
@@ -147,7 +153,7 @@
         accent: "#2f73c7",
         summary: "把数字码转换为模拟电压或电流，并通过保持、滤波和输出网络形成可用波形。",
         purpose: "在波形发生、通信、控制和测试系统中把数字样本重构为连续时间信号。",
-        stage: "Phase 3",
+        stage: "概览原型",
         keySpecs: [
           { name: "更新率", symbol: "Fs / Sa·s⁻¹", meaning: "每秒可更新的样本数量，不等同于输出模拟带宽。" },
           { name: "标称位数", symbol: "N / bit", meaning: "定义理想码级数量和理想量化步进。" },
@@ -186,7 +192,7 @@
         accent: "#9b5a28",
         summary: "从电源获取能量并受输入控制，在规定带宽、噪声和线性范围内提高信号幅度或功率。",
         purpose: "补偿链路损耗、驱动后级、改善接收灵敏度或提高射频输出功率。",
-        stage: "Phase 3",
+        stage: "概览原型",
         keySpecs: [
           { name: "增益", symbol: "G / dB", meaning: "输出与输入幅度或功率的比值，通常随频率、温度和工作点变化。" },
           { name: "工作带宽", symbol: "BW / Hz", meaning: "在规定增益平坦度、匹配或性能条件下可工作的频率范围。" },
@@ -225,7 +231,7 @@
         accent: "#167c91",
         summary: "在指定波导频段内把输入功率分配到多个端口，同时控制匹配、幅相一致性和端口耦合。",
         purpose: "为毫米波和微波链路提供功率分配、合成或多通道馈电。",
-        stage: "Phase 4",
+        stage: "概览原型",
         keySpecs: [
           { name: "工作频段", symbol: "fL–fH / Hz", meaning: "由波导尺寸、模式与结构共同限定的有效工作范围。" },
           { name: "插入损耗", symbol: "IL / dB", meaning: "相对理想分配以外的附加传输损耗，必须说明定义。" },
@@ -264,7 +270,7 @@
         accent: "#7455b6",
         summary: "在平衡与不平衡端口之间转换信号，并可同时承担阻抗变换、共模抑制和相位分配。",
         purpose: "连接单端射频链路与差分 ADC、DAC、放大器或天线端口。",
-        stage: "Phase 4",
+        stage: "概览原型",
         keySpecs: [
           { name: "阻抗变比", symbol: "n²", meaning: "描述单端与差分端口阻抗之间的名义转换关系。" },
           { name: "插入损耗", symbol: "IL / dB", meaning: "信号通过巴伦后的附加损耗，必须区分测量定义。" },
@@ -303,7 +309,7 @@
         accent: "#4e6f8f",
         summary: "利用压电晶体的高 Q 谐振建立稳定频率；无源晶体与有源晶体振荡器需要明确区分。",
         purpose: "为数字系统、数据转换器、射频合成和测试链路提供频率或时钟参考。",
-        stage: "Phase 4",
+        stage: "概览原型",
         keySpecs: [
           { name: "标称频率", symbol: "f₀ / Hz", meaning: "在规定负载、温度和工作条件下定义的目标频率。" },
           { name: "负载电容", symbol: "CL / F", meaning: "晶体达到标称并联谐振频率时规定的外部等效负载。" },
