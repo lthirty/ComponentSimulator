@@ -1,9 +1,23 @@
 (function createComponentExperiments(global) {
   "use strict";
 
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-  const dbToRatio = (db) => 10 ** (db / 20);
+  const kernel = global.ComponentBehaviorKernel;
+  if (!kernel) {
+    throw new Error("ComponentBehaviorKernel 未加载。");
+  }
+
+  const clamp = kernel.clamp;
+  const dbToRatio = kernel.dbToVoltageRatio;
   const dbmFromMw = (mw) => mw > 0 ? 10 * Math.log10(mw) : -Infinity;
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
 
   function waveformPath(xStart, xEnd, centerY, amplitude, cycles = 2, clipAmplitude = Infinity, phaseOffset = 0) {
     const points = 80;
@@ -173,8 +187,8 @@
       calculate(v) {
         const tauMs = v.resistance * v.capacitance;
         const cutoffHz = 159.1549 / (v.resistance * v.capacitance);
-        const chargeFraction = 1 - Math.exp(-v.timeTau);
-        const capacitorVoltage = v.sourceVoltage * chargeFraction;
+        const capacitorVoltage = kernel.firstOrderClosedForm(v.sourceVoltage, 0, v.timeTau, 1);
+        const chargeFraction = v.sourceVoltage > 0 ? capacitorVoltage / v.sourceVoltage : 0;
         const currentA = v.sourceVoltage / (v.resistance * 1000) * Math.exp(-v.timeTau);
         const energyJ = 0.5 * v.capacitance * 1e-6 * capacitorVoltage ** 2;
         const frequencyHz = 10 ** v.frequencyLog;
@@ -218,13 +232,14 @@
       ],
       calculate(v) {
         const samplesPerCycle = v.sampleRate / v.inputFrequency;
-        const folded = Math.abs(((v.inputFrequency + v.sampleRate / 2) % v.sampleRate) - v.sampleRate / 2);
-        const aliasing = v.inputFrequency > v.sampleRate / 2;
-        const clipped = v.amplitudePercent > 100;
-        const levels = 2 ** v.bits;
+        const sampling = kernel.foldFrequency(v.inputFrequency, v.sampleRate);
+        const folded = sampling.folded;
+        const aliasing = sampling.aliasing;
         const peakNormalized = v.amplitudePercent / 100;
-        const representative = clamp(0.5 + 0.5 * peakNormalized * Math.sin(Math.PI * 0.46), 0, 1);
-        const code = Math.round(representative * (levels - 1));
+        const quantized = kernel.quantizeBipolar(peakNormalized * Math.sin(Math.PI * 0.46), v.bits);
+        const clipped = quantized.clipped;
+        const levels = quantized.levels;
+        const code = quantized.code;
         const warnings = [];
         if (aliasing) warnings.push(`输入位于第一奈奎斯特区之外，折叠到 ${number(folded)} MHz`);
         if (clipped) warnings.push("输入峰值超过满量程，量化码饱和");
@@ -260,16 +275,16 @@
       ],
       calculate(v) {
         const levels = 2 ** v.bits;
-        const normalizedFrequency = v.toneFrequency / v.updateRate;
-        const sincGain = normalizedFrequency === 0 ? 1 : Math.abs(Math.sin(Math.PI * normalizedFrequency) / (Math.PI * normalizedFrequency));
-        const filterGain = 1 / Math.sqrt(1 + (v.toneFrequency / v.reconstructionBw) ** 2);
+        const sincGain = kernel.zeroOrderHoldMagnitude(v.toneFrequency, v.updateRate);
+        const filterGain = kernel.onePoleMagnitude(v.toneFrequency, v.reconstructionBw);
         const idealPeak = v.fullScale / 2 * v.amplitudePercent / 100;
         const output = idealPeak * sincGain * filterGain;
         const lsbMv = v.fullScale * 1000 / ((2 ** v.bits) - 1);
         const code = Math.round((0.5 + 0.5 * v.amplitudePercent / 100) * (levels - 1));
         const samplesPerCycle = v.updateRate / v.toneFrequency;
-        const aliasing = v.toneFrequency > v.updateRate / 2;
-        const folded = Math.abs(((v.toneFrequency + v.updateRate / 2) % v.updateRate) - v.updateRate / 2);
+        const sampling = kernel.foldFrequency(v.toneFrequency, v.updateRate);
+        const aliasing = sampling.aliasing;
+        const folded = sampling.folded;
         const sincDroopDb = sincGain > 0 ? 20 * Math.log10(sincGain) : -Infinity;
         return {
           primary: ["重构输出峰值", number(output, 3), "Vpk"],
@@ -307,8 +322,9 @@
       ],
       calculate(v) {
         const idealV = v.inputMv / 1000 * dbToRatio(v.gainDb);
-        const outputV = Math.min(idealV, v.outputLimit);
-        const limited = idealV > v.outputLimit;
+        const limiter = kernel.saturate(idealV, 0, v.outputLimit);
+        const outputV = limiter.value;
+        const limited = limiter.limited;
         return {
           primary: ["输出幅度", number(outputV, 3), "V"],
           secondary: [["线性预测", number(idealV, 3), "V"], ["幅度倍率", number(dbToRatio(v.gainDb)), "×"]],
@@ -330,10 +346,10 @@
       ],
       calculate(v) {
         const inputMw = 10 ** (v.inputDbm / 10);
-        const availableMw = inputMw * (10 ** (-v.lossDb / 10));
-        const p2 = availableMw * v.branchPercent / 100;
-        const p3 = availableMw - p2;
-        const dissipatedMw = inputMw - availableMw;
+        const split = kernel.splitPower(inputMw, [v.branchPercent, 100 - v.branchPercent], v.lossDb);
+        const availableMw = split.availableMw;
+        const [p2, p3] = split.outputs;
+        const dissipatedMw = split.dissipatedMw;
         const outOfBand = v.frequencyGhz < 75 || v.frequencyGhz > 110;
         return {
           primary: ["端口 2", number(dbmFromMw(p2)), "dBm"],
@@ -371,12 +387,12 @@
         const plusAmplitude = idealDifferential / 2 * Math.sqrt(amplitudeRatio);
         const minusAmplitude = idealDifferential / 2 / Math.sqrt(amplitudeRatio);
         const phaseRad = (180 + v.phaseErrorDeg) * Math.PI / 180;
-        const sumReal = plusAmplitude + minusAmplitude * Math.cos(phaseRad);
-        const sumImag = minusAmplitude * Math.sin(phaseRad);
-        const diffReal = plusAmplitude - minusAmplitude * Math.cos(phaseRad);
-        const diffImag = -minusAmplitude * Math.sin(phaseRad);
-        const commonMode = Math.hypot(sumReal, sumImag) / 2;
-        const differential = Math.hypot(diffReal, diffImag);
+        const mixedMode = kernel.singleEndedPairToMixedMode(
+          kernel.phasor(plusAmplitude, 0),
+          kernel.phasor(minusAmplitude, phaseRad)
+        );
+        const commonMode = kernel.complexMagnitude(mixedMode.common);
+        const differential = kernel.complexMagnitude(mixedMode.differential);
         const cmrrDb = commonMode > 1e-12 ? 20 * Math.log10(differential / (2 * commonMode)) : Infinity;
         const unbalanced = v.amplitudeImbalanceDb > 0.5 || Math.abs(v.phaseErrorDeg) > 5;
         return {
@@ -416,7 +432,7 @@
         const actualMhz = v.nominalMhz * (1 + v.pullPpm * 1e-6);
         const errorHz = v.nominalMhz * v.pullPpm;
         const bandwidthHz = v.nominalMhz * 1e6 / v.quality;
-        const startupMargin = v.negativeResistanceOhm / v.esrOhm;
+        const startupMargin = kernel.startupMargin(v.negativeResistanceOhm, v.esrOhm);
         const startupRisk = startupMargin < 5;
         const marginal = startupMargin >= 5 && startupMargin < 10;
         return {
@@ -464,6 +480,9 @@
     const outputSlots = Array.from({ length: 6 }, (_, index) => `<div data-secondary-slot="${index}" hidden><small data-secondary-label="${index}"></small><strong data-secondary-value="${index}"></strong><em data-secondary-unit="${index}"></em></div>`).join("");
     return `
       <div class="experiment-lab" data-experiment="${component.id}">
+        <div class="model-method-strip" aria-label="当前行为模型链">
+          <span>行为链</span><strong>${component.model.methods.map(escapeHtml).join(" → ")}</strong>
+        </div>
         <div class="lab-controls">${controls}</div>
         <div class="lab-live" aria-live="polite">
           <div class="lab-primary"><small data-primary-label></small><strong><span data-primary-value></span><em data-primary-unit></em></strong></div>
@@ -490,6 +509,7 @@
         return [control.key, value];
       }));
       const result = config.calculate(values);
+      kernel.assertFiniteRecord({ progress: result.progress }, component.model.id);
       lab.querySelector("[data-primary-label]").textContent = result.primary[0];
       lab.querySelector("[data-primary-value]").textContent = result.primary[1];
       lab.querySelector("[data-primary-unit]").textContent = result.primary[2];
@@ -535,7 +555,7 @@
         for (let index = 0; index <= 60; index += 1) {
           const tau = index / 60 * 5;
           const x = 165 + index / 60 * 290;
-          const y = 288 - (1 - Math.exp(-tau)) * 45;
+          const y = 288 - kernel.firstOrderClosedForm(1, 0, tau, 1) * 45;
           curve.push(`${index === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`);
         }
         const dotX = 165 + values.timeTau / 5 * 290;
@@ -559,14 +579,15 @@
         for (let index = 0; index < count; index += 1) {
           const phase = count === 1 ? 0 : index / (count - 1);
           const raw = Math.sin(phase * Math.PI * 4) * result.peakNormalized;
-          const quantized = clamp(Math.round((clamp(raw, -1, 1) + 1) / 2 * (result.levels - 1)) / (result.levels - 1) * 2 - 1, -1, 1);
+          const quantized = kernel.quantizeBipolar(raw, values.bits).reconstructed;
           samplePoints.push({ x: 42 + phase * 120, y: 132 - quantized * 48, value: quantized });
         }
         diagram.querySelector("[data-adc-samples]").innerHTML = samplePoints.map((point) => `<circle cx="${point.x.toFixed(2)}" cy="${point.y.toFixed(2)}" r="3.8"/>`).join("");
         diagram.querySelector("[data-adc-sample-join]").setAttribute("d", samplePoints.map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(" "));
         const quantizedValues = Array.from({ length: 7 }, (_, index) => {
           const raw = Math.sin(index / 6 * Math.PI * 2) * Math.min(result.peakNormalized, 1);
-          return Math.round(raw * Math.min(2 ** Math.min(values.bits - 1, 5), 16)) / Math.min(2 ** Math.min(values.bits - 1, 5), 16);
+          const previewBits = Math.min(values.bits, 6);
+          return kernel.quantizeBipolar(raw, previewBits).reconstructed;
         });
         diagram.querySelector("[data-adc-quantized]").setAttribute("d", staircasePath(quantizedValues, 335, 407, 160, 42));
         const binary = result.code.toString(2).padStart(values.bits, "0");
@@ -580,7 +601,7 @@
         const sampleCount = clamp(Math.round(result.samplesPerCycle * 2), 4, 20);
         const samples = Array.from({ length: sampleCount }, (_, index) => {
           const raw = Math.sin(index / sampleCount * Math.PI * 4) * values.amplitudePercent / 100;
-          return Math.round((raw + 1) / 2 * (result.levels - 1)) / (result.levels - 1) * 2 - 1;
+          return kernel.quantizeBipolar(raw, values.bits).reconstructed;
         });
         diagram.querySelector("[data-dac-zoh]").setAttribute("d", staircasePath(samples, 400, 545, 170, 43));
         const outputAmplitude = 43 * clamp(result.output / Math.max(result.idealPeak, 1e-9), 0.05, 1);

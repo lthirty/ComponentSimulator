@@ -8,7 +8,7 @@
 
   const requiredComponentFields = [
     "id", "category", "symbol", "nameZh", "nameEn", "aliases", "summary",
-    "purpose", "modelClass", "stage", "keySpecs", "structure", "experiment", "evidence", "modelBoundary"
+    "purpose", "modelClass", "model", "stage", "keySpecs", "structure", "experiment", "evidence", "modelBoundary"
   ];
 
   const componentMap = new Map();
@@ -49,6 +49,9 @@
       }
       if (!Array.isArray(component.keySpecs) || !Array.isArray(component.evidence)) {
         throw new Error(`器件 ${component.id} 的 keySpecs/evidence 必须是数组。`);
+      }
+      if (!component.model?.id || !Array.isArray(component.model.methods) || component.model.methods.length === 0) {
+        throw new Error(`器件 ${component.id} 缺少有效的行为模型描述。`);
       }
 
       componentMap.set(component.id, component);

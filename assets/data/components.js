@@ -2,7 +2,7 @@
   "use strict";
 
   global.ComponentSimulatorData = {
-    version: "P1-20260816.8",
+    version: "P1-20260816.9",
     updatedAt: "2026-08-16",
     categories: [
       { id: "passive", name: "基础无源", icon: "RC", description: "用电压、电流、储能和频率关系建立基础直觉。" },
@@ -31,6 +31,7 @@
         summary: "限制电流、分配电压并把电能转换为热，是理解电路能量关系的起点。",
         purpose: "控制电流、电压和偏置，并在终端、衰减、采样与保护网络中建立可预测的电气关系。",
         modelClass: "代数关系 / 限值",
+        model: { id: "resistor-ohm-limit", methods: ["V/R", "I²R", "温度降额", "范围检查"] },
         stage: "电阻研究中",
         keySpecs: [
           { name: "阻值", symbol: "R / Ω", meaning: "电压与电流之比；决定相同电压下流过的电流。" },
@@ -77,6 +78,7 @@
         summary: "以电场形式储存能量，并随频率改变阻抗，常用于滤波、耦合、去耦和定时。",
         purpose: "在电源和信号路径中提供储能、隔直、旁路、滤波与时间常数。",
         modelClass: "一阶状态 / 频响",
+        model: { id: "capacitor-first-order", methods: ["一阶状态", "时间常数", "容抗", "过压限值"] },
         stage: "专项交互模型",
         keySpecs: [
           { name: "电容量", symbol: "C / F", meaning: "单位电压下可储存的电荷量，也是时间常数和容抗的核心参数。" },
@@ -118,6 +120,7 @@
         summary: "在离散时刻测量模拟输入并映射为数字码，是模拟世界进入数字处理链路的入口。",
         purpose: "把电压、电流或射频/中频信号转换为可存储、传输和计算的离散样本。",
         modelClass: "采样 / 量化",
+        model: { id: "adc-sample-quantize", methods: ["采样", "双极性量化", "奈奎斯特折叠", "饱和"] },
         stage: "专项交互模型",
         keySpecs: [
           { name: "采样率", symbol: "Fs / Sa·s⁻¹", meaning: "每秒采集的样本数量；不能单独证明可用模拟输入带宽。" },
@@ -158,6 +161,7 @@
         summary: "把数字码转换为模拟电压或电流，并通过保持、滤波和输出网络形成可用波形。",
         purpose: "在波形发生、通信、控制和测试系统中把数字样本重构为连续时间信号。",
         modelClass: "ZOH / 重构",
+        model: { id: "dac-zoh-reconstruct", methods: ["量化", "零阶保持", "sinc 包络", "一阶重构"] },
         stage: "专项交互模型",
         keySpecs: [
           { name: "更新率", symbol: "Fs / Sa·s⁻¹", meaning: "每秒可更新的样本数量，不等同于输出模拟带宽。" },
@@ -198,6 +202,7 @@
         summary: "从电源获取能量并受输入控制，在规定带宽、噪声和线性范围内提高信号幅度或功率。",
         purpose: "补偿链路损耗、驱动后级、改善接收灵敏度或提高射频输出功率。",
         modelClass: "增益 / 饱和",
+        model: { id: "amplifier-gain-limit", methods: ["dB→倍率", "线性增益", "对称限幅", "削顶状态"] },
         stage: "专项交互模型",
         keySpecs: [
           { name: "增益", symbol: "G / dB", meaning: "输出与输入幅度或功率的比值，通常随频率、温度和工作点变化。" },
@@ -238,6 +243,7 @@
         summary: "在指定波导频段内把输入功率分配到多个端口，同时控制匹配、幅相一致性和端口耦合。",
         purpose: "为毫米波和微波链路提供功率分配、合成或多通道馈电。",
         modelClass: "端口功率 / 频段",
+        model: { id: "waveguide-port-power", methods: ["dBm→功率", "端口分配", "附加损耗", "频段检查"] },
         stage: "专项交互模型",
         keySpecs: [
           { name: "工作频段", symbol: "fL–fH / Hz", meaning: "由波导尺寸、模式与结构共同限定的有效工作范围。" },
@@ -278,6 +284,7 @@
         summary: "在平衡与不平衡端口之间转换信号，并可同时承担阻抗变换、共模抑制和相位分配。",
         purpose: "连接单端射频链路与差分 ADC、DAC、放大器或天线端口。",
         modelClass: "混合模 / 相量",
+        model: { id: "balun-mixed-mode", methods: ["幅相相量", "单端对", "差模/共模", "失衡限值"] },
         stage: "专项交互模型",
         keySpecs: [
           { name: "阻抗变比", symbol: "n²", meaning: "描述单端与差分端口阻抗之间的名义转换关系。" },
@@ -319,6 +326,7 @@
         summary: "利用压电晶体的高 Q 谐振建立稳定频率；无源晶体与有源晶体振荡器需要明确区分。",
         purpose: "为数字系统、数据转换器、射频合成和测试链路提供频率或时钟参考。",
         modelClass: "谐振 / 起振",
+        model: { id: "crystal-resonance-startup", methods: ["f₀/Q", "ppm 偏移", "负阻/ESR", "起振状态"] },
         stage: "专项交互模型",
         keySpecs: [
           { name: "标称频率", symbol: "f₀ / Hz", meaning: "在规定负载、温度和工作条件下定义的目标频率。" },

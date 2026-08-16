@@ -1787,6 +1787,31 @@ body[data-sidebar="collapsed"] .category-button {
   backdrop-filter: blur(8px);
 }
 
+.model-method-strip {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+  padding-bottom: 6px;
+  color: var(--ink-500);
+  border-bottom: 1px solid rgba(215, 224, 236, 0.82);
+  font-size: 9px;
+}
+
+.model-method-strip span {
+  flex: 0 0 auto;
+  color: var(--blue-600);
+  font-weight: 800;
+}
+
+.model-method-strip strong {
+  overflow: hidden;
+  color: var(--ink-700);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .lab-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -2381,6 +2406,10 @@ body.force-reduced-motion *::after {
 
   .lab-live {
     grid-template-columns: 1fr;
+  }
+
+  .model-method-strip strong {
+    white-space: normal;
   }
 
   .lab-secondary {
