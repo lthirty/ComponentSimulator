@@ -285,6 +285,13 @@
       if (diagram) {
         diagram.style.setProperty("--signal-speed", `${number(clamp(4.5 - result.progress * 3.7, 0.8, 4.5), 2)}s`);
         diagram.style.setProperty("--signal-strength", number(0.35 + result.progress * 0.65, 2));
+        diagram.querySelector("[data-diagram-primary-label]").textContent = result.primary[0];
+        diagram.querySelector("[data-diagram-primary-value]").textContent = `${result.primary[1]} ${result.primary[2]}`.trim();
+        [0, 1].forEach((index) => {
+          const item = result.secondary[index];
+          diagram.querySelector(`[data-diagram-secondary-label="${index}"]`).textContent = item?.[0] || "—";
+          diagram.querySelector(`[data-diagram-secondary-value="${index}"]`).textContent = item ? `${item[1]} ${item[2]}`.trim() : "—";
+        });
       }
       if (component.id === "resistor" && diagram) {
         diagram.querySelector("[data-diagram-voltage]").textContent = `${number(values.voltage)} V`;

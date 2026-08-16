@@ -161,7 +161,7 @@
     const accent = escapeHtml(component.accent);
     const id = escapeHtml(component.id);
     return `
-      <svg class="structure-svg component-diagram component-diagram-${id}" viewBox="0 0 620 340" role="img" aria-labelledby="diagram-title-${id} diagram-desc-${id}">
+      <svg class="structure-svg component-diagram component-diagram-${id}" viewBox="0 0 620 390" role="img" aria-labelledby="diagram-title-${id} diagram-desc-${id}">
         <title id="diagram-title-${id}">${escapeHtml(component.nameZh)}专属原理图解</title>
         <desc id="diagram-desc-${id}">${escapeHtml(mechanism)}；编号与右侧结构说明一一对应。</desc>
         <defs>
@@ -174,6 +174,16 @@
         </defs>
         ${body}
         <text x="310" y="326" fill="#71809a" text-anchor="middle" font-size="10">原理示意 · 非尺寸图 · 编号对应右侧说明</text>
+        <g class="diagram-live-readout" aria-label="随参数变化的实时结果">
+          <rect x="20" y="340" width="580" height="38" rx="11" fill="#0b1d3e" fill-opacity="0.93"/>
+          <path d="M213 348 V370 M407 348 V370" stroke="#fff" stroke-opacity="0.14"/>
+          <text x="36" y="354" fill="#9eb2d1" font-size="8" data-diagram-primary-label>主要结果</text>
+          <text x="36" y="370" fill="#fff" font-family="Consolas, monospace" font-size="12" font-weight="800" data-diagram-primary-value>—</text>
+          <text x="230" y="354" fill="#9eb2d1" font-size="8" data-diagram-secondary-label="0">关联参数</text>
+          <text x="230" y="370" fill="#fff" font-family="Consolas, monospace" font-size="12" font-weight="800" data-diagram-secondary-value="0">—</text>
+          <text x="424" y="354" fill="#9eb2d1" font-size="8" data-diagram-secondary-label="1">关联参数</text>
+          <text x="424" y="370" fill="#fff" font-family="Consolas, monospace" font-size="12" font-weight="800" data-diagram-secondary-value="1">—</text>
+        </g>
       </svg>`;
   }
 
@@ -433,9 +443,11 @@
               <div><h2 id="structureTitle">典型外形、内部结构与交互</h2><p>拖动参数直接改变图中信号；示意不代表具体型号尺寸、封装与内部版图。</p></div>
               <span class="section-status">专属交互图</span>
             </div>
-            ${experimentMarkup}
             <div class="structure-layout">
-              <div class="structure-canvas">${renderStructureSvg(component)}</div>
+              <div class="structure-canvas structure-canvas-${escapeHtml(component.id)}">
+                ${renderStructureSvg(component)}
+                ${experimentMarkup}
+              </div>
               <ol class="hotspot-list">${renderHotspots(component)}</ol>
             </div>
           </section>
