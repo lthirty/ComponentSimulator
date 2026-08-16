@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1736">
+  <meta name="description" content="ComponentSimulator：通用电子与射频器件的可视化学习、轻量交互和行为级实验工具。">
+  <title>ComponentSimulator · 器件交互学习工具</title>
+  <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-performance="standard">
+  <a class="skip-link" href="#appMain">跳到主要内容</a>
+
+  <header class="app-header">
+    <a class="brand" href="#home" aria-label="返回 ComponentSimulator 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span class="brand-copy">
+        <strong>ComponentSimulator</strong>
+        <small>器件交互学习工具</small>
+      </span>
+    </a>
+
+    <div class="header-search" role="search">
+      <label class="sr-only" for="globalSearch">搜索器件、参数或缩写</label>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m21 21-4.35-4.35m1.35-5.65a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"></path>
+      </svg>
+      <input id="globalSearch" type="search" autocomplete="off" placeholder="搜索器件、参数或缩写（如 ADC、相位）">
+      <kbd>/</kbd>
+    </div>
+
+    <div class="header-actions">
+      <span class="phase-pill" title="当前实现阶段">Phase 1</span>
+      <button id="motionToggle" class="icon-button" type="button" aria-pressed="false" title="减少动画">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Zm-4 1v12"></path></svg>
+        <span class="sr-only">减少动画</span>
+      </button>
+      <button id="performanceToggle" class="mode-button" type="button" aria-pressed="false">
+        <span class="mode-dot" aria-hidden="true"></span>
+        <span>标准模式</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="器件分类导航">
+      <div class="sidebar-heading">
+        <span>知识导航</span>
+        <small id="catalogVersion">P1</small>
+      </div>
+      <nav id="categoryNav" class="category-nav"></nav>
+      <div class="sidebar-note">
+        <span class="note-icon" aria-hidden="true">i</span>
+        <div>
+          <strong>当前是知识骨架</strong>
+          <p>原理模型和型号数据将分阶段补充，页面不会把示意结果当作实测能力。</p>
+        </div>
+      </div>
+    </aside>
+
+    <main id="appMain" class="main-content" tabindex="-1">
+      <section id="homeView" class="home-view" aria-labelledby="homeTitle">
+        <div class="hero-panel">
+          <div class="hero-copy">
+            <p class="eyebrow"><span></span> STRUCTURE · PRINCIPLE · PARAMETERS</p>
+            <h1 id="homeTitle">把器件从“参数表”<br>变成<span>看得见的工作过程</span></h1>
+            <p class="hero-description">从电阻、电容到 ADC、DAC 和微波器件，通过结构拆解、信号流和参数实验，快速建立可用于工程沟通的直观认识。</p>
+            <div class="hero-actions">
+              <a class="primary-button" href="#catalogSection">浏览首版器件</a>
+              <a class="secondary-button" href="README.md">查看项目边界</a>
+            </div>
+            <dl class="hero-metrics">
+              <div><dt id="componentCount">8</dt><dd>首版器件</dd></div>
+              <div><dt>2.5D</dt><dd>轻量拆解</dd></div>
+              <div><dt>0</dt><dd>在线依赖</dd></div>
+            </dl>
+          </div>
+
+          <div class="hero-visual" aria-label="器件到系统的可视化关系示意">
+            <div class="visual-grid" aria-hidden="true"></div>
+            <div class="signal-line signal-line-a" aria-hidden="true"></div>
+            <div class="signal-line signal-line-b" aria-hidden="true"></div>
+            <div class="device-orbit" aria-hidden="true">
+              <span class="orbit-ring orbit-ring-a"></span>
+              <span class="orbit-ring orbit-ring-b"></span>
+              <span class="orbit-core"><b>∿</b><small>信号</small></span>
+              <span class="orbit-node node-r">R</span>
+              <span class="orbit-node node-c">C</span>
+              <span class="orbit-node node-adc">ADC</span>
+              <span class="orbit-node node-dac">DAC</span>
+            </div>
+            <div class="visual-caption">
+              <span>交互式知识模型</span>
+              <strong>结构 → 原理 → 参数 → 选择</strong>
+            </div>
+          </div>
+        </div>
+
+        <section class="principle-strip" aria-label="项目内容规则">
+          <article>
+            <span class="strip-index">01</span>
+            <div><strong>直观优先</strong><p>先解释器件在做什么，再展开公式和参数。</p></div>
+          </article>
+          <article>
+            <span class="strip-index">02</span>
+            <div><strong>依据分级</strong><p>区分通用原理、厂商标称、推导结果和待验证项。</p></div>
+          </article>
+          <article>
+            <span class="strip-index">03</span>
+            <div><strong>轻量运行</strong><p>普通办公电脑可离线打开，不依赖高性能显卡。</p></div>
+          </article>
+        </section>
+
+        <section id="catalogSection" class="catalog-section" aria-labelledby="catalogTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow"><span></span> COMPONENT LIBRARY</p>
+              <h2 id="catalogTitle">首版器件库</h2>
+            </div>
+            <p id="catalogSummary" class="catalog-summary" aria-live="polite">显示全部 8 类器件</p>
+          </div>
+
+          <div id="mobileFilters" class="mobile-filters" aria-label="移动端分类筛选"></div>
+          <div id="componentGrid" class="component-grid"></div>
+          <div id="emptyState" class="empty-state" hidden>
+            <span aria-hidden="true">⌁</span>
+            <h3>没有找到匹配器件</h3>
+            <p>尝试搜索“ADC”“相位”“功率”或清除当前分类。</p>
+            <button id="clearFilters" class="secondary-button" type="button">清除筛选</button>
+          </div>
+        </section>
+
+        <section class="roadmap-panel" aria-labelledby="roadmapTitle">
+          <div>
+            <p class="eyebrow"><span></span> DELIVERY ROADMAP</p>
+            <h2 id="roadmapTitle">从知识骨架到可验证实验</h2>
+            <p>Phase 1 建立统一入口和内容接口；随后用电阻、电容冻结交互模板，再逐步扩展复杂器件。</p>
+          </div>
+          <ol class="roadmap-list">
+            <li class="done"><span>0</span><div><strong>项目初始化</strong><small>已完成</small></div></li>
+            <li class="done"><span>1</span><div><strong>页面与接口</strong><small>已完成</small></div></li>
+            <li class="current"><span>2</span><div><strong>R / C 原型</strong><small>下一步</small></div></li>
+            <li><span>3–4</span><div><strong>复杂器件</strong><small>待开始</small></div></li>
+            <li><span>5</span><div><strong>回归与发布</strong><small>待开始</small></div></li>
+          </ol>
+        </section>
+      </section>
+
+      <section id="detailView" class="detail-view" aria-live="polite" hidden>
+        <nav class="breadcrumb" aria-label="当前位置">
+          <a href="#home">器件库</a>
+          <span aria-hidden="true">/</span>
+          <span id="breadcrumbCategory"></span>
+          <span aria-hidden="true">/</span>
+          <strong id="breadcrumbCurrent"></strong>
+        </nav>
+        <div id="detailRoot"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    <p>ComponentSimulator <span aria-hidden="true">·</span> 行为级学习工具，不替代数据手册、专业仿真和实物测试。</p>
+    <a href="README.md">项目说明</a>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="assets/data/components.js"></script>
+  <script src="assets/js/experiments.js"></script>
+  <script src="assets/js/component-engine.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
