@@ -2,7 +2,7 @@
   "use strict";
 
   global.ComponentSimulatorData = {
-    version: "P1-20260816.5",
+    version: "P1-20260816.8",
     updatedAt: "2026-08-16",
     categories: [
       { id: "passive", name: "基础无源", icon: "RC", description: "用电压、电流、储能和频率关系建立基础直觉。" },
@@ -30,6 +30,7 @@
         accent: "#d56535",
         summary: "限制电流、分配电压并把电能转换为热，是理解电路能量关系的起点。",
         purpose: "控制电流、电压和偏置，并在终端、衰减、采样与保护网络中建立可预测的电气关系。",
+        modelClass: "代数关系 / 限值",
         stage: "电阻研究中",
         keySpecs: [
           { name: "阻值", symbol: "R / Ω", meaning: "电压与电流之比；决定相同电压下流过的电流。" },
@@ -75,7 +76,8 @@
         accent: "#2d8f8a",
         summary: "以电场形式储存能量，并随频率改变阻抗，常用于滤波、耦合、去耦和定时。",
         purpose: "在电源和信号路径中提供储能、隔直、旁路、滤波与时间常数。",
-        stage: "概览原型",
+        modelClass: "一阶状态 / 频响",
+        stage: "专项交互模型",
         keySpecs: [
           { name: "电容量", symbol: "C / F", meaning: "单位电压下可储存的电荷量，也是时间常数和容抗的核心参数。" },
           { name: "额定电压", symbol: "Vᵣ / V", meaning: "规定条件下允许施加的最高持续电压。" },
@@ -94,15 +96,16 @@
           title: "充放电与频率响应实验",
           glyph: "τ",
           status: "Phase 2 计划",
-          description: "调整 R、C、输入阶跃和频率，观察时间常数、充放电曲线、容抗和截止趋势。",
-          inputs: ["电阻 R", "电容 C", "频率 f"],
-          outputs: ["时间常数 τ", "电压曲线", "容抗 Xc"]
+          description: "调整 R、C、阶跃电压、额定电压、观察时刻和频率，在电容结构图内观察电压建立、电流衰减、电场强弱、容抗与过压应力。",
+          inputs: ["电阻 R", "电容 C", "阶跃/额定电压", "时刻 t/τ", "频率 f"],
+          outputs: ["电容电压", "充电电流", "储能", "容抗与过压状态"]
         },
         evidence: [
           { level: "general", title: "RC 一阶响应与容抗", note: "首版按理想电容和线性电阻建立基础关系。" },
+          { level: "vendor", title: "实际电容的 ESR、ESL 与自谐振", note: "Murata 说明实际电容在自谐振点附近达到最低阻抗，越过后可能呈感性；本页暂未把寄生参数并入 RC 时间域计算。", sourceLabel: "Murata · Impedance/ESR frequency characteristics", sourceUrl: "https://article.murata.com/en-eu/article/impedance-esr-frequency-characteristics-in-capacitors" },
           { level: "pending", title: "MLCC 型号示例", note: "待补充直流偏压、温度特性和容差条件完整的数据手册。" }
         ],
-        modelBoundary: "首版不把理想容值等同于工作电压、温度和频率下的有效容值，也不替代阻抗分析。"
+        modelBoundary: "页面以用户设定额定电压进行过压教学提醒，并按理想 RC 关系计算充电。它不预测介质击穿方式，也不把标称容值等同于直流偏压、温度和频率下的有效容值，不替代具体料号阻抗曲线与可靠性验证。"
       },
       {
         id: "adc",
@@ -114,7 +117,8 @@
         accent: "#2168ed",
         summary: "在离散时刻测量模拟输入并映射为数字码，是模拟世界进入数字处理链路的入口。",
         purpose: "把电压、电流或射频/中频信号转换为可存储、传输和计算的离散样本。",
-        stage: "概览原型",
+        modelClass: "采样 / 量化",
+        stage: "专项交互模型",
         keySpecs: [
           { name: "采样率", symbol: "Fs / Sa·s⁻¹", meaning: "每秒采集的样本数量；不能单独证明可用模拟输入带宽。" },
           { name: "标称位数", symbol: "N / bit", meaning: "理想量化码的数量为 2ᴺ，不等同于动态有效位数。" },
@@ -133,12 +137,12 @@
           title: "采样、量化与混叠实验",
           glyph: "▥",
           status: "Phase 3 计划",
-          description: "调整输入频率、幅度、采样率和位数，对照模拟波形、采样点、量化码和混叠频率。",
+          description: "调整输入频率、幅度、采样率和位数，在 ADC 图内同步观察连续波形、采样点、量化台阶、代表码、混叠与满量程饱和。",
           inputs: ["输入频率 Fin", "采样率 Fs", "位数 N", "输入幅度"],
           outputs: ["采样点", "量化码", "量化误差", "混叠示意"]
         },
         evidence: [
-          { level: "general", title: "理想采样与均匀量化", note: "作为基础教学模型，不代表任一真实 ADC 的动态能力。" },
+          { level: "general", title: "理想采样、奈奎斯特区与混叠", note: "Analog Devices MT-002 说明第一奈奎斯特区为 DC 至 Fs/2，区外分量会折叠到第一奈奎斯特区；页面据此显示采样点和折叠频率。", sourceLabel: "Analog Devices · MT-002", sourceUrl: "https://www.analog.com/media/en/training-seminars/tutorials/mt-002.pdf" },
           { level: "pending", title: "高速 ADC 型号示例", note: "待绑定正式数据手册、输入频率、时钟和测试电路。" }
         ],
         modelBoundary: "采样率、模拟带宽、ENOB、SFDR 和输入频率彼此相关；首版不得由单个标称值外推系统能力。"
@@ -153,7 +157,8 @@
         accent: "#2f73c7",
         summary: "把数字码转换为模拟电压或电流，并通过保持、滤波和输出网络形成可用波形。",
         purpose: "在波形发生、通信、控制和测试系统中把数字样本重构为连续时间信号。",
-        stage: "概览原型",
+        modelClass: "ZOH / 重构",
+        stage: "专项交互模型",
         keySpecs: [
           { name: "更新率", symbol: "Fs / Sa·s⁻¹", meaning: "每秒可更新的样本数量，不等同于输出模拟带宽。" },
           { name: "标称位数", symbol: "N / bit", meaning: "定义理想码级数量和理想量化步进。" },
@@ -172,12 +177,12 @@
           title: "码值、保持与重构实验",
           glyph: "⌁",
           status: "Phase 3 计划",
-          description: "调整码值、位数、更新率和重构带宽，观察量化台阶、零阶保持和输出平滑趋势。",
-          inputs: ["数字码", "位数 N", "更新率 Fs", "重构带宽"],
-          outputs: ["模拟电平", "保持波形", "重构趋势", "镜像示意"]
+          description: "调整波形幅度、位数、更新率、输出频率和重构带宽，在 DAC 图内观察代表码、量化台阶、零阶保持、重构波形、sinc 衰减与镜像风险。",
+          inputs: ["波形幅度", "位数 N", "更新率 Fs", "输出频率", "重构带宽"],
+          outputs: ["代表码", "ZOH 台阶", "重构输出", "sinc 衰减与镜像"]
         },
         evidence: [
-          { level: "general", title: "理想量化与零阶保持", note: "只解释离散样本到连续时间输出的基础关系。" },
+          { level: "general", title: "理想量化、零阶保持与 sinc 包络", note: "Analog Devices 说明实际 DAC 通常保持一个更新周期，零阶保持会使输出频谱乘以 sin(x)/x 包络。", sourceLabel: "Analog Devices · DAC frequency response", sourceUrl: "https://www.analog.com/en/resources/technical-articles/equalizing-techniques-flatten-dac-frequency-response.html" },
           { level: "pending", title: "高速 DAC 型号示例", note: "待绑定输出模式、负载、频率、时钟和测量参考面。" }
         ],
         modelBoundary: "提高更新率不能直接证明模拟输出带宽；真实结果还受转换核心、输出网络、封装和测量链路影响。"
@@ -192,7 +197,8 @@
         accent: "#9b5a28",
         summary: "从电源获取能量并受输入控制，在规定带宽、噪声和线性范围内提高信号幅度或功率。",
         purpose: "补偿链路损耗、驱动后级、改善接收灵敏度或提高射频输出功率。",
-        stage: "概览原型",
+        modelClass: "增益 / 饱和",
+        stage: "专项交互模型",
         keySpecs: [
           { name: "增益", symbol: "G / dB", meaning: "输出与输入幅度或功率的比值，通常随频率、温度和工作点变化。" },
           { name: "工作带宽", symbol: "BW / Hz", meaning: "在规定增益平坦度、匹配或性能条件下可工作的频率范围。" },
@@ -231,7 +237,8 @@
         accent: "#167c91",
         summary: "在指定波导频段内把输入功率分配到多个端口，同时控制匹配、幅相一致性和端口耦合。",
         purpose: "为毫米波和微波链路提供功率分配、合成或多通道馈电。",
-        stage: "概览原型",
+        modelClass: "端口功率 / 频段",
+        stage: "专项交互模型",
         keySpecs: [
           { name: "工作频段", symbol: "fL–fH / Hz", meaning: "由波导尺寸、模式与结构共同限定的有效工作范围。" },
           { name: "插入损耗", symbol: "IL / dB", meaning: "相对理想分配以外的附加传输损耗，必须说明定义。" },
@@ -250,15 +257,15 @@
           title: "端口功率流实验",
           glyph: "Y",
           status: "Phase 4 计划",
-          description: "调整输入功率、分配比、附加插损和频率，观察各端口功率及超出频段提醒。",
+          description: "调整输入功率、分配比、附加插损和频率，在 Y 形波导图内直接观察两路功率流粗细、端口功率、损耗以及超出 WR-10 示例频段时的反射风险提示。",
           inputs: ["输入功率", "分配比", "插入损耗", "工作频率"],
           outputs: ["端口功率", "理想分配", "附加损耗", "频段状态"]
         },
         evidence: [
           { level: "general", title: "功率守恒与理想等分", note: "二等分的理想每路功率为输入的一半，即约 −3.01 dB。" },
-          { level: "pending", title: "波导功分器型号示例", note: "待核对波导型号、频段、法兰、插损和幅相一致性条件。" }
+          { level: "vendor", title: "WR-10 两路波导功分器示例档案", note: "Eravant SWP-75311402-10-E1 标称 75–110 GHz、典型附加插入损耗 0.5 dB、典型隔离度 20 dB；页面仅采用频段和可调损耗做端口级演示。", sourceLabel: "Eravant · SWP-75311402-10-E1 datasheet", sourceUrl: "https://sftp.eravant.com/content/datasheets/SWP-75311402-10-E1-3.pdf" }
         ],
-        modelBoundary: "首版不求解波导模式、电磁场、加工公差和高阶模，只显示端口级功率与幅相关系。"
+        modelBoundary: "页面采用 Eravant WR-10 两路器件的 75–110 GHz 标称频段作为示例边界，并按用户设定分配比和附加损耗计算端口功率。它不求解模式、电磁场、回波、隔离、相位、法兰、加工公差和高阶模，也不能外推该型号在频段外的行为。"
       },
       {
         id: "balun",
@@ -270,7 +277,8 @@
         accent: "#7455b6",
         summary: "在平衡与不平衡端口之间转换信号，并可同时承担阻抗变换、共模抑制和相位分配。",
         purpose: "连接单端射频链路与差分 ADC、DAC、放大器或天线端口。",
-        stage: "概览原型",
+        modelClass: "混合模 / 相量",
+        stage: "专项交互模型",
         keySpecs: [
           { name: "阻抗变比", symbol: "n²", meaning: "描述单端与差分端口阻抗之间的名义转换关系。" },
           { name: "插入损耗", symbol: "IL / dB", meaning: "信号通过巴伦后的附加损耗，必须区分测量定义。" },
@@ -289,15 +297,16 @@
           title: "单端与差分转换实验",
           glyph: "±",
           status: "Phase 4 计划",
-          description: "调整变比、幅度误差和相位误差，对照单端输入、两路差分输出与共模分量。",
-          inputs: ["输入幅度", "阻抗变比", "幅度误差", "相位误差"],
+          description: "调整输入幅度、变比、插入损耗、幅度误差和相位误差，在巴伦图内观察两路差分波形的幅相偏离以及由此产生的共模残余。",
+          inputs: ["输入幅度", "电压变比", "插入损耗", "幅度误差", "相位误差"],
           outputs: ["差分波形", "共模分量", "幅度不平衡", "相位不平衡"]
         },
         evidence: [
-          { level: "general", title: "理想等幅反相关系", note: "理想差分两路相位差约 180°，实际器件随频率偏离。" },
+          { level: "general", title: "理想等幅反相关系与不平衡", note: "Mini-Circuits 说明理想巴伦两路输出等幅且相差 180°，实际幅度和相位不平衡会形成有限的共模抑制。", sourceLabel: "Mini-Circuits · AN20-002", sourceUrl: "https://www.minicircuits.com/app/AN20-002.pdf" },
+          { level: "model", title: "页面教学阈值", note: "0.5 dB / 5° 只用于触发明显的图内失衡演示；它接近部分应用经验，但不是所有巴伦的统一合格限值。", sourceLabel: "Marki Microwave · Balun application note", sourceUrl: "https://markimicrowave.com/technical-resources/application-notes/marki-microwave-baluns-transformers-and-pulse-inverters/" },
           { level: "pending", title: "宽带巴伦型号示例", note: "待绑定正式数据手册及端口阻抗、频段和参考面。" }
         ],
-        modelBoundary: "首版仅解释端口级幅相和阻抗变比，不替代混合模 S 参数、共模抑制和版图级仿真。"
+        modelBoundary: "页面用两个输出相量计算差模与共模残余，0.5 dB / 5° 是可视化教学阈值而非通用器件限值。模型不包含频率响应、端口阻抗、混合模 S 参数、磁芯饱和、共模抑制实测和版图级仿真。"
       },
       {
         id: "crystal",
@@ -309,7 +318,8 @@
         accent: "#4e6f8f",
         summary: "利用压电晶体的高 Q 谐振建立稳定频率；无源晶体与有源晶体振荡器需要明确区分。",
         purpose: "为数字系统、数据转换器、射频合成和测试链路提供频率或时钟参考。",
-        stage: "概览原型",
+        modelClass: "谐振 / 起振",
+        stage: "专项交互模型",
         keySpecs: [
           { name: "标称频率", symbol: "f₀ / Hz", meaning: "在规定负载、温度和工作条件下定义的目标频率。" },
           { name: "负载电容", symbol: "CL / F", meaning: "晶体达到标称并联谐振频率时规定的外部等效负载。" },
@@ -328,15 +338,16 @@
           title: "等效 RLC 与负载频偏实验",
           glyph: "ƒ",
           status: "Phase 4 计划",
-          description: "调整等效参数和负载电容，观察谐振曲线、频偏趋势与简化起振裕量提醒。",
-          inputs: ["Lm / Cm / Rm", "静态电容 C0", "负载电容 CL"],
-          outputs: ["谐振频率", "阻抗趋势", "负载频偏", "起振提示"]
+          description: "调整标称频率、ppm 偏移、Q、晶体 ESR 和振荡器负阻，在晶体封装图内观察谐振强弱、输出振荡、频率偏移和起振裕量风险。",
+          inputs: ["标称频率", "频率偏移", "品质因数 Q", "晶体 ESR", "负阻绝对值"],
+          outputs: ["当前频率", "谐振带宽", "起振裕量", "不起振风险"]
         },
         evidence: [
-          { level: "general", title: "Butterworth–Van Dyke 等效模型", note: "用于解释晶体的串联/并联谐振，不包含完整振荡器环路。" },
+          { level: "general", title: "晶体 ESR 与振荡器负阻裕量", note: "Microchip 将起振裕量定义为 |RNEG|/ESR，并指出理想值大于 10、至少应为 5；页面据此区分正常、偏低和风险状态。", sourceLabel: "Microchip · Crystal Oscillator Selection", sourceUrl: "https://onlinedocs.microchip.com/oxy/GUID-7A87AF7C-8456-416F-A89B-41F172C54117-en-US-10/GUID-2444EE84-3014-4631-8C7C-7C81089D66F6.html" },
+          { level: "model", title: "简化谐振与频偏", note: "页面用 f₀/Q 表示谐振带宽趋势，并直接施加 ppm 偏移；不包含完整 Butterworth–Van Dyke 参数和振荡器环路。" },
           { level: "pending", title: "低抖动时钟型号示例", note: "需先区分无源晶体、XO、VCXO、TCXO 与 OCXO。" }
         ],
-        modelBoundary: "首版不根据简化 RLC 直接承诺相位噪声、抖动、牵引范围、温稳或长期老化性能。"
+        modelBoundary: "页面按 |RNEG|/ESR 做起振裕量教学筛查，并用 f₀/Q 和 ppm 做趋势显示。负阻值在真实设计中必须从芯片数据、测量或仿真得到；本模型不承诺起振时间、相位噪声、抖动、牵引范围、温稳或长期老化性能。"
       }
     ]
   };
